@@ -8,7 +8,7 @@ An offline Rust/WebAssembly plugin for placing source-labelled servo references
 through ordinary SolidCraft commands. It supplies schema-drawn forms and CLI/agent
 entries, and creates editable features with one undo per call.
 
-Version **0.13.0**, catalog **`2026-11-19.10`**, includes **28 integrated models and
+Version **0.14.0**, catalog **`2026-11-19.10`**, includes **28 integrated models and
 29 source profiles** across eight catalog packs. The additional SG90 TA0132 profile
 provides separate envelopes and an output-axis reference. These servo packs contain
 78 source records. Four separate horn packs add **18 horn source variants and 28
@@ -242,12 +242,12 @@ SOLIDCRAFT_CLI=/path/to/current/solidcraft-cli
 
 The component wrapper uses the permissively licensed `wit-component` crate; no
 global `wasm-tools` installation is required. The current archive is
-`dist/servo-assets-0.13.0.zip`. It uses the command, storage and dialog interfaces
+`dist/servo-assets-0.14.0.zip`. It uses the command, storage and dialog interfaces
 in SolidCraft 0.47. Host fixtures are included under `tests/` in the archive.
 
 For an older host, `bash build-legacy.sh` creates
-`dist/servo-assets-legacy-0.13.0.zip` using `commands@0.1`. It creates the same
-geometry and returns the source snapshot in its command reply. That host cannot
+`dist/servo-assets-legacy-0.14.0.zip` using `commands@0.1`. It uses coordinate
+placement for **Fit servo** and returns the source snapshot in its command reply. That host cannot
 save plugin storage in the design: `metadata_saved_in_design` is false. Keep the
 returned snapshot or source package alongside the design. Both editions have the
 same plugin ID; install the edition appropriate to the host.
@@ -285,8 +285,20 @@ required `servo-assets/` folder. The Linux default is
 ## Use
 
 Install the ZIP through **Preferences → Plugins → Install plugin…**. The
-**Model** tab exposes **Servo model** (`insert-servo`) and **Horn model**
-(`insert-horn-model`). Both create 3D bodies from the selected catalog model.
+**Model** tab exposes **Servo model** (`insert-servo`), **Horn model**
+(`insert-horn-model`) and **Fit servo** (`fit-servo`). Fit servo aligns the
+displayed shaft tip to a round edge, an existing rotary joint or a world-space
+coordinate. See the [insertion guide](insertion-workflow.md#fit-a-servo-to-an-assembly).
+
+For automation, pass the canonical `asset_id` and `placement` to `servo-assets.fit-servo`.
+Use `shaft_tip` with `x_mm`, `y_mm`, `z_mm` and `placement_direction` (one of
+`positive_x`, `negative_x`, `positive_y`, `negative_y`, `positive_z`, `negative_z`).
+The standard edition also accepts `circular_edge` with a single native edge
+pick in `placement_edge`, or `joint` with `placement_joint_name`. Both modes
+accept `placement_reverse_axis` and `placement_axial_offset_mm`. All modes
+accept `placement_clock_deg` and `component_name`. The reply includes the
+component and the applied world transform under `placement`.
+The compatibility edition includes this command in its standard ZIP.
 
 The commands below are available in the tooling build (`./build.sh --tools`).
 Use that package when calling the detailed commands through the CLI or MCP.
@@ -306,7 +318,7 @@ Use that package when calling the detailed commands through the CLI or MCP.
 Placement parameters are `x_mm`, `y_mm`, `z_mm`. Integrated cable parameters are
 `include_cable`, `include_connector`, `outlet_height_mm`, `wire_diameter_mm`,
 `wire_pitch_mm`, `wire_length_mm`. Labels accept `notes`, `front` or `none`.
-The two integrated servo entries return `component` with the component ID,
+The integrated servo entries return `component` with the component ID,
 name and occurrence ID. Use the occurrence ID with SolidCraft's
 `occurrence.move` command to move the whole servo.
 Attached-horn parameters are `horn_id`, `horn_angle_deg` and

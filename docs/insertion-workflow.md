@@ -13,10 +13,29 @@ picker offers partial solids based on drawings and clearly labelled photo
 estimates. A horn inserts as a separate part at its source origin. See the
 [model limits and evidence](usage.md) for shape, fit and placement details.
 
-## Why the toolbar has two actions
+## Fit a servo to an assembly
 
-Each action names and produces a 3D model. Model lookup stays in the insertion
-dialog, alongside the catalog choices and the preview. The form also keeps
+1. Open **Fit servo** in the **Model** tab's **Plugins** group. Filter by
+   model number, manufacturer or seller SKU, then select the servo variant.
+2. Set **Placement reference** to **Round edge** for a circular solid edge or
+   arc, **Existing rotary joint** for a named revolute or cylindrical joint,
+   or **Shaft tip coordinates** for a point and direction in the world axes.
+   For a mesh assembly, use a joint or coordinates.
+3. For an edge or joint, use **Reverse shaft direction** to place the housing
+   on the other side. **Tip offset along shaft** shifts the tip in the resulting
+   shaft direction. **Turn about shaft** rotates the housing and cable without
+   moving the tip.
+4. Enable **Preview** to check the housing, shaft and cable entrance. Give the
+   component an **Instance name** if needed, then confirm the insertion.
+
+The fit uses the end of the displayed output geometry. Check published horn-seat
+dimensions separately when positioning a mating part. The compatibility edition
+supports **Shaft tip coordinates**, **Shaft points toward** and **Turn about shaft**.
+
+## How the toolbar is organised
+
+Each action produces a 3D model. Model lookup stays in the insertion dialog,
+alongside the catalog choices and the preview. The form also keeps
 electrically distinct variants such as `XM430-W350-T` and `XM430-W350-R` separate.
 [Windows ribbon guidance](https://learn.microsoft.com/en-us/windows/win32/uxguide/cmd-ribbons#commands) · [Onshape insertion guide](https://cad.onshape.com/help/Content/Assembly/insert_parts_and_assemblies.htm)
 

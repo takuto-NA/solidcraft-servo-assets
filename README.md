@@ -20,21 +20,23 @@ arms. Vendor, document and physical revisions remain separate identities.
 
 ## Install and use
 
-For **SolidCraft 0.47**, use the standard **`servo-assets-0.13.0.zip`**.
-`./build.sh` creates it in `dist/`. Open **Preferences → Plugins → Install
-plugin…** and choose the ZIP. The package embeds source snapshots in the saved
-design and uses model filters in the native insertion forms.
+Download the [standard ZIP](https://github.com/takuto-NA/solidcraft-servo-assets/releases/download/v0.14.0/servo-assets-0.14.0.zip)
+for SolidCraft 0.47 or later. Open **Preferences → Plugins → Install plugin…**
+and choose the ZIP. The standard edition embeds source snapshots in the saved
+design and filters catalog choices in the insertion forms.
 
-For an older host, `./build-legacy.sh` builds the compatibility edition with a
-16 KiB manifest. For the published v0.10.0 release on 0.47, use the
-[v0.10.0 compatibility ZIP](https://github.com/takuto-NA/solidcraft-servo-assets/releases/download/v0.10.0/servo-assets-legacy-0.10.0.zip).
+For a host with a 16 KiB manifest limit, download the
+[compatibility ZIP](https://github.com/takuto-NA/solidcraft-servo-assets/releases/download/v0.14.0/servo-assets-legacy-0.14.0.zip).
 [GitHub Releases](https://github.com/takuto-NA/solidcraft-servo-assets/releases)
 also provides source ZIPs and SHA-256 checksums.
 
 On the **Model** tab, click **Servo model** in the **Plugins** group. Filter by
 model number, brand or SKU, select the exact variant and click **Run**. Select
 the named Browser component to move the housing, shaft and cable together.
-Use **Horn model** to insert a separate 3D horn by name.
+Use **Horn model** to insert a separate 3D horn by name. Use **Fit servo** to
+align the displayed shaft tip to a round edge, a rotary joint or XYZ coordinates.
+Preview the cable side and adjust the turn about the shaft before inserting.
+The compatibility edition fits by coordinates.
 [Insertion guide and UX research](docs/insertion-workflow.md)
 
 Amber parts and PREVIEW/APPROX labels identify planning geometry. These are

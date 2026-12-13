@@ -219,7 +219,7 @@ fn execute(
     params: &Value,
 ) -> Result<Value, Error> {
     use solidcraft_servo_assets::workflow::{
-        DatumKind, picker_params, place_datum_kind, place_horn_model, place_servo_model,
+        DatumKind, fit_servo, picker_params, place_datum_kind, place_horn_model, place_servo_model,
     };
 
     macro_rules! parse {
@@ -236,6 +236,11 @@ fn execute(
             solidcraft_servo_assets::insert(recorder, catalog, &params)
         }
         "insert-servo" => place_servo_model(
+            recorder,
+            catalog,
+            parse!(solidcraft_servo_assets::workflow::ServoPlacement),
+        ),
+        "fit-servo" => fit_servo(
             recorder,
             catalog,
             parse!(solidcraft_servo_assets::workflow::ServoPlacement),

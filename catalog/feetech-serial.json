@@ -349,6 +349,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-shaft",
         "assumptions": [
           "PREVIEW: recognizable integrated planning model. Main/idler case registration, fastener pockets, recess contours and exact socket envelopes remain unverified; they are not factual mounting or output datums.",
           "Case frame has nominal envelope minimum at X0/Y0/Z0, shaft-near short edge at X0, main side+Z and rear/idler side-Z. The internal12.5 reference is ASSUMED at case midlength for appearance only: X=45.23/2-12.5=10.115, Y=24.73/2=12.365. Both factual output axes remain unlocated.",
@@ -1238,6 +1239,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-shaft",
         "assumptions": [
           "PREVIEW: recognizable integrated planning model. Main/idler case registration, fastener pockets, recess contours and exact socket envelopes remain unverified; they are not factual mounting or output datums.",
           "Case frame has nominal envelope minimum at X0/Y0/Z0, shaft-near short edge at X0, main side+Z and rear/idler side-Z. The internal12.5 reference is ASSUMED at case midlength for appearance only: X=45.23/2-12.5=10.115, Y=24.73/2=12.365. Both factual output axes remain unlocated.",
@@ -2261,6 +2263,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-shaft",
         "assumptions": [
           "PREVIEW: recognizable integrated planning model. Main/idler case registration, fastener pockets, recess contours and exact socket envelopes remain unverified; they are not factual mounting or output datums.",
           "Case frame has nominal envelope minimum at X0/Y0/Z0, shaft-near short edge at X0, main side+Z and rear/idler side-Z. The internal12.5 reference is ASSUMED at case midlength for appearance only: X=45.23/2-12.5=10.115, Y=24.73/2=12.365. Both factual output axes remain unlocated.",
@@ -3255,6 +3258,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-shaft",
         "assumptions": [
           "PREVIEW: recognizable integrated planning model. Main/idler case registration, fastener pockets, recess contours and exact socket envelopes remain unverified; they are not factual mounting or output datums.",
           "Case frame has nominal envelope minimum at X0/Y0/Z0, shaft-near short edge at X0, main side+Z and rear/idler side-Z. The internal12.5 reference is ASSUMED at case midlength for appearance only: X=45.23/2-12.5=10.115, Y=24.73/2=12.365. Both factual output axes remain unlocated.",
@@ -4249,6 +4253,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-shaft",
         "assumptions": [
           "PREVIEW: recognizable integrated planning model. Main/idler case registration, fastener pockets, recess contours and exact socket envelopes remain unverified; they are not factual mounting or output datums.",
           "Case frame has nominal envelope minimum at X0/Y0/Z0, shaft-near short edge at X0, main side+Z and rear/idler side-Z. The internal12.5 reference is ASSUMED at case midlength for appearance only: X=45.23/2-12.5=10.115, Y=24.73/2=12.365. Both factual output axes remain unlocated.",

@@ -423,6 +423,7 @@
       ],
       "reference_model": {
         "frame": "near_mount_center",
+        "main_output_part": "shaft",
         "assumptions": [
           "Source mounting centers, pocket diameters, shaft-axis XY offset, nominal case size and flange heights are retained. The case is registered symmetrically between mounting columns as an explicit assumption.",
           "The housing and mounting-ear outlines are simplified original primitives; they are not conservative interference bounds. Ear ends are symmetrically placed about the documented column pitch.",
@@ -1144,6 +1145,7 @@
       ],
       "reference_model": {
         "frame": "near_mount_center",
+        "main_output_part": "shaft",
         "assumptions": [
           "Source mounting centers, pocket diameters, shaft-axis XY offset, nominal case size and flange heights are retained. The case is registered symmetrically between mounting columns as an explicit assumption.",
           "The housing and mounting-ear outlines are simplified original primitives; they are not conservative interference bounds. Ear ends are symmetrically placed about the documented column pitch.",

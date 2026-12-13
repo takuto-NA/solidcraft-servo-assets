@@ -1405,6 +1405,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-output-reference",
         "assumptions": [
           "Original simplified case reference. Case size, 16 case TAP center locations, thread designation/pitch and maximum depth are drawing facts; local contour simplifications and nominal major-diameter cuts are not manufacturing geometry.",
           "No fitted normal horn, idler horn, bearing or retaining screw is assumed. The source reference sheet illustrates fitted accessories, whose PCDs and diameter 26 are not promoted to bare-case mounting groups.",
@@ -3565,6 +3566,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-output-reference",
         "assumptions": [
           "Original simplified case reference. Case size, 16 case TAP center locations, thread designation/pitch and maximum depth are drawing facts; local contour simplifications and nominal major-diameter cuts are not manufacturing geometry.",
           "No fitted normal horn, idler horn, bearing or retaining screw is assumed. The source reference sheet illustrates fitted accessories, whose PCDs and diameter 26 are not promoted to bare-case mounting groups.",

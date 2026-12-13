@@ -424,14 +424,16 @@ from schemas; programmatic calls never open dialogs. Geometry comes from host
 commands rather than a plugin mesh. Owned cut/join targets and colors affect
 only bodies created by that insertion.
 
-The standard manifest exposes two solid model pickers. The tooling manifest
-adds specialized source and reference commands for automation. Both use the
+The standard manifest exposes servo and horn model pickers and a shaft placement
+action. The tooling manifest adds specialized source and reference commands for automation. Both use the
 same Wasm component and the same design storage ID.
 
 Each integrated servo has one named, ungrounded component occurrence. The host
 authors its features in that component and restores the previously active
 component after insertion. The occurrence's origin follows the requested
-position of the source datum, so rotating the servo preserves that pivot.
+position of the source datum, so rotating the servo preserves that pivot. **Fit servo**
+applies a rigid transform from the displayed shaft tip and axis to the requested
+world datum. Its snapshot records the shaft basis, target and applied transform.
 
 The standard edition writes a per-instance JSON snapshot through WIT `storage.put-blob`,
 then references it from an index through `storage.patch`, within the host command

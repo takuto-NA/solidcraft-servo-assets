@@ -64,6 +64,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     assets.sort_by(|a, b| (&a.manufacturer, &a.model, &a.id).cmp(&(&b.manufacturer, &b.model, &b.id)));
     let mut servos = Vec::new();
+    let mut fit_servos = Vec::new();
     let mut mounts = Vec::new();
     let mut axes = Vec::new();
     for asset in &assets {
@@ -71,6 +72,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         let row = |id| (id, asset.manufacturer.as_str(), asset.model.as_str(), skus.clone());
         if asset.reference_model.is_some() {
             servos.push(row(asset.id.clone()));
+        }
+        if asset
+            .reference_model
+            .as_ref()
+            .is_some_and(|model| model["main_output_part"].is_string())
+        {
+            fit_servos.push(row(asset.id.clone()));
         }
         for group in &asset.mount_groups {
             mounts.push(row(format!("{}/mount/{}", asset.id, group.id)));
@@ -104,6 +112,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     for (name, index) in [
         ("servo", servos),
+        ("fit-servo", fit_servos),
         ("horn", references),
         ("horn-model", horn_models),
         ("mount", mounts),

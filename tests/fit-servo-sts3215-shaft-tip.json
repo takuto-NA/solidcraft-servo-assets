@@ -1,0 +1,48 @@
+{
+  "entry": "fit-servo",
+  "params": {
+    "asset_id": "feetech.sts3215-c001.a0",
+    "placement": "shaft_tip",
+    "placement_direction": "positive_y",
+    "placement_clock_deg": 180,
+    "y_mm": 85.78,
+    "z_mm": -12.4
+  },
+  "expect": {
+    "model": {
+      "body_count": 11
+    },
+    "reply": {
+      "result": {
+        "asset_id": "feetech.sts3215-c001.a0",
+        "placement": {
+          "anchor": "shaft_tip",
+          "shaft_direction": [
+            0,
+            1,
+            0
+          ],
+          "target_mm": [
+            0,
+            85.78,
+            -12.4
+          ],
+          "world_from_model": [
+            -1,
+            0,
+            0,
+            10.115,
+            0,
+            0,
+            1,
+            50.38,
+            0,
+            1,
+            0,
+            -24.765
+          ]
+        }
+      }
+    }
+  }
+}

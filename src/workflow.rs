@@ -5,8 +5,9 @@ use serde_json::Value;
 
 use crate::catalog::{Asset, Catalog, LookupQuery, MountGroup, model_datum_status, selector_key};
 use crate::horns::{Horn, HornCatalog, HornParams, insert_horn, insert_horn_solid};
-use crate::models::{ModelParams, insert_model, insert_solid_model};
+use crate::models::{ModelParams, insert_component, main_output};
 use crate::outputs::{OutputInterface, OutputParams, insert_output_reference, insert_shaft_axis};
+use crate::placement::{Anchor, Direction, Request};
 use crate::{Error, InsertParams, Runner, insert, invalid};
 
 #[derive(Deserialize)]
@@ -35,6 +36,22 @@ pub struct ServoPlacement {
     pub y_mm: f64,
     #[serde(default)]
     pub z_mm: f64,
+    #[serde(default, rename = "placement")]
+    pub anchor: Anchor,
+    #[serde(default, rename = "placement_direction")]
+    pub direction: Direction,
+    #[serde(default)]
+    pub placement_reverse_axis: bool,
+    #[serde(default)]
+    pub placement_clock_deg: f64,
+    #[serde(default)]
+    pub placement_axial_offset_mm: f64,
+    #[serde(default)]
+    pub placement_edge: Vec<Value>,
+    #[serde(default)]
+    pub placement_joint_name: String,
+    #[serde(default)]
+    pub component_name: String,
 }
 
 #[derive(Deserialize)]
@@ -111,7 +128,7 @@ fn selected(value: &str, canonical: &str) -> bool {
 }
 
 pub fn place_servo(runner: &mut impl Runner, catalog: &Catalog, placement: ServoPlacement) -> Result<Value, Error> {
-    insert_model(runner, catalog, &servo_params(catalog, placement)?)
+    place(runner, catalog, placement, true)
 }
 
 pub fn place_servo_model(
@@ -119,16 +136,55 @@ pub fn place_servo_model(
     catalog: &Catalog,
     placement: ServoPlacement,
 ) -> Result<Value, Error> {
-    insert_solid_model(runner, catalog, &servo_params(catalog, placement)?)
+    place(runner, catalog, placement, false)
 }
 
-fn servo_params(catalog: &Catalog, placement: ServoPlacement) -> Result<ModelParams, Error> {
+pub fn fit_servo(runner: &mut impl Runner, catalog: &Catalog, placement: ServoPlacement) -> Result<Value, Error> {
+    if placement.anchor == Anchor::Origin {
+        return Err(invalid("placement", "Choose a shaft placement reference."));
+    }
+    if cfg!(feature = "legacy-host") && placement.anchor != Anchor::ShaftTip {
+        return Err(invalid(
+            "placement",
+            "Choose Shaft tip coordinates in the compatibility edition.",
+        ));
+    }
+    place_servo_model(runner, catalog, placement)
+}
+
+fn place(
+    runner: &mut impl Runner,
+    catalog: &Catalog,
+    placement: ServoPlacement,
+    output_axes: bool,
+) -> Result<Value, Error> {
     let asset = servo_choice(catalog, &placement.asset_id)?;
-    Ok(ModelParams {
+    let request = Request {
+        anchor: placement.anchor,
+        direction: placement.direction,
+        reverse: placement.placement_reverse_axis,
+        clock_deg: placement.placement_clock_deg,
+        axial_offset_mm: placement.placement_axial_offset_mm,
+        point: [placement.x_mm, placement.y_mm, placement.z_mm],
+        edge: &placement.placement_edge,
+        joint_name: &placement.placement_joint_name,
+        component_name: &placement.component_name,
+    };
+    let fit = if request.is_default() {
+        None
+    } else {
+        Some(request.resolve(runner, asset.reference_model.as_ref().and_then(main_output))?)
+    };
+    let [x_mm, y_mm, z_mm] = if fit.is_some() {
+        [0.0; 3]
+    } else {
+        [placement.x_mm, placement.y_mm, placement.z_mm]
+    };
+    let params = ModelParams {
         asset_id: asset.id.clone(),
-        x_mm: placement.x_mm,
-        y_mm: placement.y_mm,
-        z_mm: placement.z_mm,
+        x_mm,
+        y_mm,
+        z_mm,
         horn_id: placement.horn_id,
         horn_angle_deg: 0.0,
         horn_axial_offset_mm: 0.0,
@@ -143,7 +199,8 @@ fn servo_params(catalog: &Catalog, placement: ServoPlacement) -> Result<ModelPar
         } else {
             crate::models::Labels::None
         },
-    })
+    };
+    insert_component(runner, catalog, &params, output_axes, fit)
 }
 
 fn servo_choice<'a>(catalog: &'a Catalog, choice: &str) -> Result<&'a Asset, Error> {

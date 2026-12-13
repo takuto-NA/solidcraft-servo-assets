@@ -24,6 +24,8 @@ struct Host {
     sequential_sketch_ids: bool,
     feature_names: Vec<String>,
     assembly: Option<Value>,
+    measured_item: Value,
+    joints: Value,
     #[cfg(not(feature = "legacy-host"))]
     snapshot: Vec<u8>,
 }
@@ -64,6 +66,8 @@ impl Runner for Host {
                 .clone()
                 .unwrap_or_else(|| json!({"active":0,"active_path":[],"components":[]})),
             "component.create" => json!({"component":11,"occurrence":21,"name":args["name"]}),
+            "inspect.measure" => json!({"items":[self.measured_item]}),
+            "joint.list" => json!({"joints":self.joints}),
             "document.inspect" => {
                 json!({"timeline":self.feature_names.iter().map(|name| json!({"name":name})).collect::<Vec<_>>()})
             }
@@ -746,7 +750,7 @@ fn standard_package_offers_only_solid_model_insertion() {
         .iter()
         .map(|entry| entry["name"].as_str().expect("entry ID"))
         .collect();
-    assert_eq!(names, ["insert-servo", "insert-horn-model"]);
+    assert_eq!(names, ["insert-servo", "insert-horn-model", "fit-servo"]);
 
     for (entry, selector) in [("insert-servo", "asset_id"), ("insert-horn-model", "horn_id")] {
         let schema = entry_schema(&manifest, entry);
@@ -867,6 +871,75 @@ fn servo_placement_creates_an_ungrounded_component_and_restores_the_parent() {
         host.calls.last().expect("restored activation").1,
         json!({"component":3,"occurrence":8,"path":[8]})
     );
+}
+
+#[test]
+fn fitted_servo_maps_a_rotary_joint_and_restores_the_active_parent() {
+    let catalog = Catalog::embedded().expect("catalog");
+    let mut host = Host {
+        model: true,
+        assembly: Some(json!({"active":3,"active_path":[8],"components":[{"name":"Wrist servo"}]})),
+        joints: json!([{"name":"Wrist","type":"revolute","suppressed":false,
+            "frame_a":{"origin":[0,88.08,-12.4],"z":[0,1,0]}}]),
+        ..Host::default()
+    };
+    let params = serde_json::from_value(json!({
+        "asset_id":"feetech.sts3215-c001.a0","component_name":"Wrist servo",
+        "placement":"joint","placement_joint_name":"Wrist",
+        "placement_axial_offset_mm":-2.3,"placement_clock_deg":180
+    }))
+    .expect("fit parameters");
+    let result = crate::workflow::place_servo_model(&mut host, &catalog, params).expect("fitted");
+    assert_eq!(result["component"]["name"], "Wrist servo (2)");
+    assert_eq!(result["body_roles"].as_object().expect("roles").len(), 11);
+    let moves: Vec<_> = host
+        .calls
+        .iter()
+        .filter(|(command, _)| command == "occurrence.move")
+        .collect();
+    assert_eq!(moves.len(), 2);
+    assert_eq!(moves[0].1["to_matrix"], json!([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]));
+    assert_eq!(moves[1].1["path"], json!([8, 21]));
+    let matrix: [f64; 12] = serde_json::from_value(moves[1].1["to_matrix"].clone()).expect("matrix");
+    let expected = [-1., 0., 0., 10.115, 0., 0., 1., 50.38, 0., 1., 0., -24.765];
+    assert!(matrix.into_iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-10));
+    assert_eq!(
+        host.calls.last().expect("restored activation").1,
+        json!({"component":3,"occurrence":8,"path":[8]})
+    );
+    let snapshot = source_snapshot(&host, &result);
+    assert_eq!(snapshot["parameters"]["assembly_placement"], result["placement"]);
+}
+
+#[test]
+fn round_edge_fit_uses_the_measured_normal_and_refuses_a_line_before_editing() {
+    let catalog = Catalog::embedded().expect("catalog");
+    let input = json!({
+        "asset_id":"feetech.sts3215-c001.a0","placement":"circular_edge",
+        "placement_edge":[{"type":"edge","body":"Gear","index":0,"point":[10,20,30]}],
+        "placement_reverse_axis":true,"placement_axial_offset_mm":-2.3,
+    });
+    let mut host = Host {
+        model: true,
+        measured_item: json!({"round":"arc","center":[4,7,9],"axis":[0,0,1]}),
+        ..Host::default()
+    };
+    let result = crate::workflow::place_servo_model(
+        &mut host,
+        &catalog,
+        serde_json::from_value(input.clone()).expect("edge pick"),
+    )
+    .expect("fitted");
+    assert_eq!(result["placement"]["shaft_direction"], json!([-0.0, -0.0, -1.0]));
+    assert_eq!(result["placement"]["target_mm"], json!([4.0, 7.0, 11.3]));
+    let mut host = Host {
+        measured_item: json!({"curve":"line"}),
+        ..Host::default()
+    };
+    let result =
+        crate::workflow::place_servo_model(&mut host, &catalog, serde_json::from_value(input).expect("edge pick"));
+    assert!(matches!(result, Err(Error::Invalid { field, .. }) if field == "placement_edge"));
+    assert_eq!(host.calls.len(), 1);
 }
 
 fn entry_schema<'a>(manifest: &'a Value, name: &str) -> &'a Value {

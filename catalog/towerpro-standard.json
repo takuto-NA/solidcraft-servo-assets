@@ -498,6 +498,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-shaft",
         "assumptions": [
           "PREVIEW: this integrated model is for visual layout planning. Amber ears and shaft include unverified geometry; use sourced datum representations separately where available.",
           "Published configure B40.9/D20/C37/A42.7/E54/F26.8 constrain nominal extents only. Symmetric ear extension6.55, ear thickness2, the C-4 shoulder and the cover contour are explicit planning assumptions.",
@@ -1108,6 +1109,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-shaft",
         "assumptions": [
           "PREVIEW: this integrated model is for visual layout planning. Amber ears and shaft include unverified geometry; use sourced datum representations separately where available.",
           "Published configure B40.7/D20/C38/A44.1/E55/F27.8 constrain nominal extents only. Symmetric ear extension7.15, ear thickness2, the C-4 shoulder and the cover contour are explicit planning assumptions.",
@@ -1718,6 +1720,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-shaft",
         "assumptions": [
           "PREVIEW: this integrated model is for visual layout planning. Amber ears and shaft include unverified geometry; use sourced datum representations separately where available.",
           "Published configure B22.6/D12/C28.5/A32.5/E31.5/F19.8 constrain nominal extents only. Symmetric ear extension4.45, ear thickness2, the C-4 shoulder and the cover contour are explicit planning assumptions.",
@@ -2260,6 +2263,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-shaft",
         "assumptions": [
           "PREVIEW: this integrated model is for visual layout planning. Amber ears and shaft include unverified geometry; use sourced datum representations separately where available.",
           "Published configure B22.6/D12/C31/A35/E31.5/F22.8 constrain nominal extents only. Symmetric ear extension4.45, ear thickness2, the C-4 shoulder and the cover contour are explicit planning assumptions.",

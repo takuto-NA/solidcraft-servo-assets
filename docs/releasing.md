@@ -49,13 +49,13 @@ Files/Git/bin/bash.exe'` in PowerShell before running the gate.
 
 ## Release files
 
-For version `0.13.0`, the generated files are:
+For version `0.14.0`, the generated files are:
 
 | File | Contents |
 | --- | --- |
-| `servo-assets-0.13.0.zip` | Standard 0.47 plugin with `commands@0.2`, `storage@0.1` and `dialog@0.1`, with files at ZIP root |
-| `servo-assets-legacy-0.13.0.zip` | `commands@0.1` plugin with the `servo-assets/` ZIP wrapper |
-| `servo-assets-source-0.13.0.zip` | Explicit source tree under `solidcraft-servo-assets-0.13.0/` |
+| `servo-assets-0.14.0.zip` | Standard 0.47 plugin with `commands@0.2`, `storage@0.1` and `dialog@0.1`, with files at ZIP root |
+| `servo-assets-legacy-0.14.0.zip` | `commands@0.1` plugin with the `servo-assets/` ZIP wrapper |
+| `servo-assets-source-0.14.0.zip` | Explicit source tree under `solidcraft-servo-assets-0.14.0/` |
 | Each ZIP's `.zip.sha256` file | SHA256 of that ZIP |
 | `SHA256SUMS.txt` | Checksums for all three ZIPs |
 | `release-provenance.json` | Source commit and ZIP hashes for the batch |

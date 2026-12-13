@@ -471,6 +471,7 @@
       ],
       "reference_model": {
         "frame": "near_mount_center",
+        "main_output_part": "shaft",
         "assumptions": [
           "Case and mounting ears are placed symmetrically between the two mounting centers. This registration is an explicit assumption, not a directly dimensioned coordinate.",
           "Ear perimeter and narrow open slot mouths are simplified. Circular pockets and center pitch use the drawing.",
@@ -1165,6 +1166,7 @@
       ],
       "reference_model": {
         "frame": "near_mount_center",
+        "main_output_part": "shaft",
         "assumptions": [
           "Case and mounting ears are placed symmetrically between the two mounting centers. This registration is an explicit assumption, not a directly dimensioned coordinate.",
           "Ear perimeter and narrow open slot mouths are simplified. Circular pockets and center pitch use the drawing.",
@@ -1638,6 +1640,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "shaft",
         "assumptions": [
           "REFERENCE PREVIEW: source A/B/C fixes only the20 x8.3 x17.3 mm housing box. All ear, slot, turret, output-axis and bare-shaft geometry is explicitly planning.",
           "Planning ears span X-3..23, underside Z12, thickness1.5 mm; four diameter1.6 circular pockets at X-1.5/21.5 and Y2/6.3 with1 mm open mouths. These values are not source measurements.",
@@ -2195,6 +2198,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "shaft",
         "assumptions": [
           "REFERENCE PREVIEW: source case length40.8, width20.1 and upper-boss datum38 mm are retained; main box height35 mm and circular turret shape are planning.",
           "Four slot centers preserve source pitches49.5 x10 mm, but are registered symmetrically to the case as an assumption. Diameter4 mm,1 mm slot mouths, ear thickness3 mm and overall ear length57.5 mm are planning.",
@@ -2752,6 +2756,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "shaft",
         "assumptions": [
           "REFERENCE PREVIEW: source case length30, width12 and upper-output-collar datum31.7 mm are retained; main box height26 mm and circular turret shape are planning.",
           "Source overall ear length40.5 mm and underside20 mm are retained, but case alignment assumes symmetry. Slot pitch36 mm, diameter3 mm,1 mm mouths and ear thickness2 mm are unverified planning.",

@@ -282,6 +282,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "shaft",
         "assumptions": [
           "PREVIEW: the published A-F nominal extents and mounting-underside height are the only source dimensions used here. Missing mounting centers, shaft location, shaft diameter and outlet position remain unknown in the source records.",
           "PREVIEW MOUNT: ears extend symmetrically by (E-B)/2 at height F. Ear thickness2mm, slot centers at each ear rectangle midpoint, circular pocket diameter2mm and mouth width1mm are illustrative planning choices.",
@@ -819,6 +820,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "shaft",
         "assumptions": [
           "PREVIEW: the published A-F nominal extents and mounting-underside height are the only source dimensions used here. Missing mounting centers, shaft location, shaft diameter and outlet position remain unknown in the source records.",
           "PREVIEW MOUNT: ears extend symmetrically by (E-B)/2 at height F. Ear thickness2mm, slot centers at each ear rectangle midpoint, circular pocket diameter2mm and mouth width1mm are illustrative planning choices.",
@@ -1356,6 +1358,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "shaft",
         "assumptions": [
           "PREVIEW: the published A-F nominal extents and mounting-underside height are the only source dimensions used here. Missing mounting centers, shaft location, shaft diameter and outlet position remain unknown in the source records.",
           "PREVIEW MOUNT: ears extend symmetrically by (E-B)/2 at height F. Ear thickness2mm, slot centers at each ear rectangle midpoint, circular pocket diameter2mm and mouth width1mm are illustrative planning choices.",
@@ -2034,6 +2037,7 @@
       ],
       "reference_model": {
         "frame": "near_mount_center",
+        "main_output_part": "shaft",
         "assumptions": [
           "Case and mounting ears are placed symmetrically between the two mounting centers. This registration is an explicit assumption, not a directly dimensioned coordinate.",
           "Ear perimeter and narrow open slot mouths are simplified. Circular pockets and center pitch use the drawing.",
