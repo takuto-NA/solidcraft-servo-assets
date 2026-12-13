@@ -71,7 +71,10 @@ Declare the coordinate convention before converting dimensions. For example,
 `envelope_minimum` uses a particular envelope's minimum corner; it is not
 automatically a mounting datum. A located axis is a line, not a proved shaft
 foot or seating plane. Preserve the origin and orientation of every mounting
-face rather than flattening all holes into a single XY pattern.
+face rather than flattening all holes into a single XY pattern. For **Fit servo**,
+set `reference_model.main_output_part` to the ID of the cylinder that represents
+the outer shaft tip. Its modelled end supplies the alignment datum. Leave the
+field out if the recipe has only an axis or the intended tip is ambiguous.
 
 For a threaded feature, keep nominal major diameter, pitch and specified depth
 separate. A reference circle is not a tap drill or clearance-hole specification.

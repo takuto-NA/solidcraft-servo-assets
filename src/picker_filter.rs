@@ -12,6 +12,11 @@ pub(crate) fn filter(entry: &str, text: &str) -> Result<Value, Error> {
             "servo",
             include_str!(concat!(env!("OUT_DIR"), "/servo-search.json")),
         ),
+        "fit-servo" => (
+            "asset_id",
+            "servo",
+            include_str!(concat!(env!("OUT_DIR"), "/fit-servo-search.json")),
+        ),
         "insert-horn" => (
             "horn_id",
             "horn",
@@ -58,7 +63,13 @@ pub(crate) fn filter(entry: &str, text: &str) -> Result<Value, Error> {
     let choices: Vec<_> = matches
         .into_iter()
         .filter(|(_, rank)| !has_identity || *rank <= IDENTITY_MATCH)
-        .map(|(id, _)| selector_key(id))
+        .map(|(id, _)| {
+            if entry == "fit-servo" {
+                id.clone()
+            } else {
+                selector_key(id)
+            }
+        })
         .collect();
     let mut result = json!({field: {"choices": choices}});
     if choices.is_empty() {

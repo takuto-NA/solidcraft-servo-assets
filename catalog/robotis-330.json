@@ -700,6 +700,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-flange",
         "assumptions": [
           "Main case 34 x 20 x 23 mm, front output diameter 16 mm, projection 3 mm and axis 9.5 mm from the short end use the manufacturer common X330 drawing. Curved corner and enclosure seam contours are simplified.",
           "The 16 x 30 mm front/back corner pattern is registered symmetrically on the 20 x 34 mm nominal case using drawn centerlines. Independent edge-offset and manufacturing alignment tolerances are not provided by the brochure.",
@@ -2032,6 +2033,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-flange",
         "assumptions": [
           "Main case 34 x 20 x 23 mm, front output diameter 16 mm, projection 3 mm and axis 9.5 mm from the short end use the manufacturer common X330 drawing. Curved corner and enclosure seam contours are simplified.",
           "The 16 x 30 mm front/back corner pattern is registered symmetrically on the 20 x 34 mm nominal case using drawn centerlines. Independent edge-offset and manufacturing alignment tolerances are not provided by the brochure.",
@@ -3364,6 +3366,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-flange",
         "assumptions": [
           "Main case 34 x 20 x 23 mm, front output diameter 16 mm, projection 3 mm and axis 9.5 mm from the short end use the manufacturer common X330 drawing. Curved corner and enclosure seam contours are simplified.",
           "The 16 x 30 mm front/back corner pattern is registered symmetrically on the 20 x 34 mm nominal case using drawn centerlines. Independent edge-offset and manufacturing alignment tolerances are not provided by the brochure.",
@@ -4696,6 +4699,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "output-flange",
         "assumptions": [
           "Main case 34 x 20 x 23 mm, front output diameter 16 mm, projection 3 mm and axis 9.5 mm from the short end use the manufacturer common X330 drawing. Curved corner and enclosure seam contours are simplified.",
           "The 16 x 30 mm front/back corner pattern is registered symmetrically on the 20 x 34 mm nominal case using drawn centerlines. Independent edge-offset and manufacturing alignment tolerances are not provided by the brochure.",

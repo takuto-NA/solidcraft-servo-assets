@@ -238,6 +238,91 @@ fn servo_picker(assets: &[&Asset]) -> Value {
     catalog_field("Servo model", choices)
 }
 
+fn fit_servo_entry(assets: &[&Asset]) -> Value {
+    let options = assets
+        .iter()
+        .filter(|asset| {
+            asset
+                .reference_model
+                .as_ref()
+                .is_some_and(|model| model.main_output_part.is_some())
+        })
+        .map(|asset| option(&asset.id, &servo_title(asset)))
+        .collect();
+    let mut fit = picker_entry(
+        "fit-servo",
+        "Fit servo",
+        ("Fit servo", "shaft-axis"),
+        "asset_id",
+        catalog_field("Servo model", options),
+    );
+    let schema = &mut fit["input_schema"];
+    schema["description"] = json!("Align the displayed shaft tip. Check the cable direction in Preview.");
+    let properties = &mut schema["properties"];
+    *properties = positioned(std::mem::take(properties));
+    let coordinate = option("shaft_tip", "Shaft tip coordinates");
+    let legacy = cfg!(feature = "legacy-host");
+    properties["placement"] = if legacy {
+        choice("Placement reference", vec![coordinate], Some("shaft_tip"))
+    } else {
+        choice(
+            "Placement reference",
+            vec![
+                option("circular_edge", "Round edge"),
+                option("joint", "Existing rotary joint"),
+                coordinate,
+            ],
+            Some("circular_edge"),
+        )
+    };
+    properties["placement_direction"] = choice(
+        "Shaft points toward",
+        [
+            "positive_x",
+            "negative_x",
+            "positive_y",
+            "negative_y",
+            "positive_z",
+            "negative_z",
+        ]
+        .into_iter()
+        .zip(["+X", "−X", "+Y", "−Y", "+Z", "−Z"])
+        .map(|(value, label)| option(value, label))
+        .collect(),
+        Some("positive_z"),
+    );
+    properties["placement_clock_deg"] = number("Turn about shaft", -360.0, 360.0, "°", Some(0.0));
+    properties["component_name"] = json!({"type":"string","title":"Instance name","maxLength":80});
+    for (key, label) in [("x_mm", "Tip X"), ("y_mm", "Tip Y"), ("z_mm", "Tip Z")] {
+        properties[key]["title"] = json!(label);
+    }
+    if legacy {
+        schema["required"] = json!(["asset_id", "placement"]);
+        return fit;
+    }
+    for key in POSITION_FIELDS.iter().copied().chain(["placement_direction"]) {
+        properties[key]["x-solidcraft-visible-when"] = json!({"field":"placement","eq":"shaft_tip"});
+    }
+    properties["placement_edge"] = json!({
+        "type":"array","title":"Target round edge","description":"Pick the gear or bore rim at the desired tip plane.",
+        "minItems":1,"maxItems":1,"x-solidcraft-selection":{"version":1,"accept":["edge"]},
+        "x-solidcraft-visible-when":{"field":"placement","eq":"circular_edge"}
+    });
+    properties["placement_joint_name"] = json!({
+        "type":"string","title":"Joint name","minLength":1,"maxLength":128,
+        "description":"Use the name of a revolute or cylindrical joint in this design.",
+        "x-solidcraft-visible-when":{"field":"placement","eq":"joint"}
+    });
+    let picked = json!({"field":"placement","in":["circular_edge","joint"]});
+    properties["placement_reverse_axis"] = json!({
+        "type":"boolean","title":"Reverse shaft direction","default":false,"x-solidcraft-visible-when":picked
+    });
+    properties["placement_axial_offset_mm"] = number("Tip offset along shaft", -10000.0, 10000.0, "mm", Some(0.0));
+    properties["placement_axial_offset_mm"]["x-solidcraft-visible-when"] = picked;
+    schema["required"] = json!(["asset_id", "placement", "placement_edge", "placement_joint_name"]);
+    fit
+}
+
 fn model_entries(assets: &[&Asset], horns: &HornCatalog) -> Vec<Value> {
     let mut available: Vec<_> = horns
         .horns
@@ -275,6 +360,7 @@ fn model_entries(assets: &[&Asset], horns: &HornCatalog) -> Vec<Value> {
             "horn_id",
             choice("Horn model", horn_choices, None),
         ),
+        fit_servo_entry(assets),
     ]
 }
 
@@ -550,6 +636,9 @@ fn tooling_entries(assets: &[&Asset], horns: &HornCatalog) -> Vec<Value> {
             .into_iter()
             .map(|(name, title, effect, presentation, schema)| entry(name, title, effect, schema, presentation)),
     );
+    if !legacy {
+        primary.push(fit_servo_entry(assets));
+    }
     primary
 }
 
@@ -597,7 +686,8 @@ fn package_manifest(
         "solid.move",
     ];
     if !legacy {
-        commands.push("storage.patch");
+        commands.extend(["inspect.measure", "joint.list", "storage.patch"]);
+        commands.sort_unstable();
     }
     let mut runtime = json!({"module":"servo-assets.wasm","commands":commands,"entries":entries(&assets, &horns),"limits":{"fuel":500000000,"memory_mib":32,"deadline_ms":30000}});
     if !legacy {
@@ -635,6 +725,7 @@ fn fit_host_budget(manifest: &mut Value) -> Result<(), Error> {
     for (entry_name, field, hint) in [
         ("cable-space", "asset_id", "Enter the source profile ID for the servo."),
         ("insert", "asset_id", "Enter the source profile ID for the servo."),
+        ("fit-servo", "asset_id", "Enter the source profile ID for the servo."),
         (
             "insert-mounts",
             "reference_id",
@@ -703,7 +794,7 @@ fn compact_setup_forms(manifest: &mut Value) {
     for entry in entries.iter_mut().filter(|entry| {
         !matches!(
             entry["name"].as_str(),
-            Some("insert-servo" | "insert-horn-model" | "insert-horn" | "insert-mounts" | "insert-axis")
+            Some("insert-servo" | "insert-horn-model" | "insert-horn" | "insert-mounts" | "insert-axis" | "fit-servo")
         )
     }) {
         if let Some(properties) = entry["input_schema"]["properties"].as_object_mut() {

@@ -17,6 +17,7 @@ mod insert;
 pub mod manifest;
 pub mod models;
 pub mod outputs;
+mod placement;
 pub mod workflow;
 
 #[cfg(target_arch = "wasm32")]

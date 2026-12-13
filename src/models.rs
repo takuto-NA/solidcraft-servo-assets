@@ -2,6 +2,7 @@
 
 use crate::catalog::{Asset, Catalog, valid_id};
 use crate::insert::{PlanContext, execute_plan_context, validate_placement};
+use crate::placement::{AssemblyPlacement, Shaft};
 use crate::{Error, InsertParams, Runner, invalid};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -95,6 +96,9 @@ pub struct FrontLabel {
 #[serde(deny_unknown_fields)]
 pub struct ReferenceModel {
     pub frame: String,
+    /// The displayed output cylinder supplies the local tip for assembly placement.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub main_output_part: Option<String>,
     pub assumptions: Vec<String>,
     pub parts: Vec<Part>,
     pub cables: Vec<CableModel>,
@@ -414,6 +418,12 @@ pub(crate) fn validate(asset: &Asset) -> Result<(), Error> {
                 return Err(invalid("catalog.reference_model", "invalid part modifier"));
             }
         }
+    }
+    if model.main_output_part.is_some() && main_output(model).is_none() {
+        return Err(invalid(
+            "catalog.reference_model.main_output_part",
+            "must name the displayed output cylinder",
+        ));
     }
     for note in &model.notes {
         if !vector(&note.anchor_mm) || note.text.is_empty() || note.text.len() > 512 {
@@ -792,23 +802,45 @@ fn front_labels(
 }
 
 pub fn insert_model(runner: &mut impl Runner, catalog: &Catalog, p: &ModelParams) -> Result<Value, Error> {
-    insert_component(runner, catalog, p, true)
+    insert_component(runner, catalog, p, true, None)
 }
 
-pub(crate) fn insert_solid_model(runner: &mut impl Runner, catalog: &Catalog, p: &ModelParams) -> Result<Value, Error> {
-    insert_component(runner, catalog, p, false)
-}
-
-fn insert_component(
+pub(crate) fn insert_component(
     runner: &mut impl Runner,
     catalog: &Catalog,
     p: &ModelParams,
     output_axes: bool,
+    fit: Option<AssemblyPlacement>,
 ) -> Result<Value, Error> {
     let asset = catalog.asset(&p.asset_id)?;
     let selected = crate::horns::selection(asset, p)?;
-    let plan = model_plan(catalog, p, selected.as_ref(), output_axes)?;
+    let mut plan = model_plan(catalog, p, selected.as_ref(), output_axes)?;
     let mut parameters = serde_json::to_value(p).map_err(|e| invalid("params", e))?;
+    if let Some(fit) = &fit {
+        parameters["assembly_placement"] = fit.parameters.clone();
+        if let Some(shaft) = &fit.shaft
+            && !(output_axes
+                && asset.output_interfaces.iter().any(|output| {
+                    output.id == "main"
+                        && output.axis.as_ref().is_some_and(|axis| {
+                            asset
+                                .reference_model
+                                .as_ref()
+                                .is_some_and(|model| model.frame == axis.frame)
+                        })
+                }))
+        {
+            let point = shaft.tip();
+            let direction = shaft.axis();
+            plan.as_array_mut()
+                .ok_or_else(|| invalid("recipe", "expected servo model steps"))?
+                .push(json!({"command":"construct.axis.two_points","params":{
+                    "name":format!("{} fitted reference axis", asset.model),
+                    "a":{"point":point},
+                    "b":{"point":std::array::from_fn::<_,3,_>(|i| point[i] + direction[i])}
+                }}));
+        }
+    }
     if let Some(selected) = &selected
         && let Some(object) = parameters.as_object_mut()
     {
@@ -833,7 +865,10 @@ fn insert_component(
         .iter()
         .filter_map(|component| component["name"].as_str())
         .collect();
-    let mut name = format!("{} {}", asset.manufacturer, asset.model);
+    let mut name = fit.as_ref().filter(|placement| !placement.name.is_empty()).map_or_else(
+        || format!("{} {}", asset.manufacturer, asset.model),
+        |placement| placement.name.clone(),
+    );
     if names.contains(name.as_str()) {
         name = (2..=names.len() + 1)
             .map(|index| format!("{name} ({index})"))
@@ -853,14 +888,30 @@ fn insert_component(
         restore["occurrence"] = parent.clone();
         restore["path"] = json!(parent_path);
     }
+    let mut placement = json!({"occurrence":occurrence,"space":"world"});
+    if !parent_path.is_empty() {
+        let mut path = parent_path;
+        path.push(json!(occurrence));
+        placement["path"] = json!(path);
+    }
     if active != 0 || position != [0.0; 3] {
-        let mut placement = json!({"occurrence":occurrence,"space":"world","to":{"position":position}});
-        if !parent_path.is_empty() {
-            let mut path = parent_path;
-            path.push(json!(occurrence));
-            placement["path"] = json!(path);
+        let mut initial = placement.clone();
+        if fit.is_some() {
+            initial["to_matrix"] = json!([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+        } else {
+            initial["to"] = json!({"position":position});
         }
-        runner.run("occurrence.move", placement)?;
+        runner.run("occurrence.move", initial)?;
+    }
+    if fit.is_some() {
+        for step in plan
+            .as_array_mut()
+            .ok_or_else(|| invalid("recipe", "expected servo model steps"))?
+        {
+            if step["command"] == "note.add" {
+                step["params"]["component"] = json!(component_id);
+            }
+        }
     }
     let mut reply = execute_plan_context(
         runner,
@@ -874,16 +925,42 @@ fn insert_component(
         plan,
         &warning,
     )?;
+    if let Some(fit) = &fit {
+        placement["to_matrix"] = json!(fit.matrix);
+        if runner.run("occurrence.move", placement)?["reverted"] == true {
+            return Err(invalid("placement", "SolidCraft could not apply the servo placement"));
+        }
+    }
     runner.run("component.activate", restore)?;
     if let Some(object) = reply.as_object_mut() {
         object.insert(
             "component".into(),
             json!({"id":component_id,"name":name,"occurrence":occurrence}),
         );
+        if let Some(fit) = fit {
+            object.insert("placement".into(), fit.parameters);
+        }
         object.insert(
             "assumptions".into(),
             json!(asset.reference_model.as_ref().map(|model| &model.assumptions)),
         );
     }
     Ok(reply)
+}
+
+pub(crate) fn main_output(model: &ReferenceModel) -> Option<Shaft> {
+    let part = model
+        .parts
+        .iter()
+        .find(|part| Some(&part.id) == model.main_output_part.as_ref())?;
+    let Primitive::Cylinder {
+        base_mm,
+        axis,
+        height_mm,
+        ..
+    } = part.geometry
+    else {
+        return None;
+    };
+    Shaft::new(base_mm, axis, height_mm, &part.basis)
 }

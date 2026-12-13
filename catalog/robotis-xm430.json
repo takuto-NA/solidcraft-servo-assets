@@ -1175,6 +1175,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-shaft",
         "assumptions": [
           "Bare actuator model: NO main horn, idler horn, bracket, spacer, mounting screw, cable or mating plug is installed. The published HINGE drawing depicts accessory horns; its 8 x M2 x 0.4/PCD 16 circles are deliberately excluded from bare-case mount groups and geometry.",
           "Case frame is long X 0 .. 46.5, width Y 0 .. 28.5, rear/idler face Z 0 and main face Z 34. Source axis is 11.25 from the near short edge and on the transverse centerline Y 14.25. Axis plane origins are reference points on the same line, not measured physical shaft roots.",
@@ -3350,6 +3351,7 @@
       ],
       "reference_model": {
         "frame": "envelope_minimum",
+        "main_output_part": "main-shaft",
         "assumptions": [
           "Bare actuator model: NO main horn, idler horn, bracket, spacer, mounting screw, cable or mating plug is installed. The published HINGE drawing depicts accessory horns; its 8 x M2 x 0.4/PCD 16 circles are deliberately excluded from bare-case mount groups and geometry.",
           "Case frame is long X 0 .. 46.5, width Y 0 .. 28.5, rear/idler face Z 0 and main face Z 34. Source axis is 11.25 from the near short edge and on the transverse centerline Y 14.25. Axis plane origins are reference points on the same line, not measured physical shaft roots.",

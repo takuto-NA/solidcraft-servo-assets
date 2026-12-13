@@ -17,8 +17,8 @@ use crate::horns::{HornCatalog, HornParams, insert_horn};
 use crate::models::{ModelParams, insert_model};
 use crate::outputs::{OutputParams, insert_output_reference};
 use crate::workflow::{
-    DatumKind, Placement, ServoPlacement, picker_params, place_datum, place_datum_kind, place_horn, place_horn_model,
-    place_servo, place_servo_model,
+    DatumKind, Placement, ServoPlacement, fit_servo, picker_params, place_datum, place_datum_kind, place_horn,
+    place_horn_model, place_servo, place_servo_model,
 };
 use crate::{Error, InsertParams, Runner, insert, invalid};
 
@@ -130,6 +130,7 @@ impl Guest for Servos {
             "catalog" => catalog.search(&parse::<Query>(&params)?.query),
             "describe" => catalog.describe(&parse::<Describe>(&params)?.asset_id),
             "insert-servo" => place_servo_model(&mut host, &catalog, parse::<ServoPlacement>(&params)?),
+            "fit-servo" => fit_servo(&mut host, &catalog, parse::<ServoPlacement>(&params)?),
             "place-servo" => place_servo(&mut host, &catalog, parse::<ServoPlacement>(&params)?),
             "insert-horn-model" => {
                 place_horn_model(&mut host, &HornCatalog::embedded()?, &picker_params(parse(&params)?)?)
